@@ -1,0 +1,7 @@
+from django.urls import path
+from .views import RegisterView
+
+urlpatterns=[
+    path('registers/',RegisterView.as_view(),name='registers')
+
+]
