@@ -6,16 +6,23 @@ from .permissions import IsSellerOrReadOnly
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import DestroyAPIView, CreateAPIView
 from django.db.models import Q
+from .pagination import ProductPagination
 
 class Category(ListCreateAPIView):
     queryset=category.objects.all()
     serializer_class=CategorySerializer
     permission_classes=[IsAuthenticatedOrReadOnly]
 
+class CategoryDetailView(RetrieveUpdateDestroyAPIView):
+    queryset=category.objects.all()
+    serializer_class=CategorySerializer
+    permission_classes=[IsAuthenticatedOrReadOnly]
+
 class ProductListCreateView(ListCreateAPIView):
-  
+    
     serializer_class=ProductSerializer
     permission_classes=[IsSellerOrReadOnly]
+    pagination_class=ProductPagination
     def get_queryset(self):
             products=product.objects.all()
             category_id=self.request.query_params.get('category')

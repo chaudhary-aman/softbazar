@@ -20,6 +20,14 @@ class UserManager(BaseUserManager):
             raise ValueError('Superuser must have is_superuser=True')
         return self.create_user(email,password,**extra_fields)
 class User(AbstractUser):
+    role = models.CharField(
+    max_length=10,
+    choices=[
+        ('customer', 'Customer'),
+        ('seller', 'Seller'),
+    ],
+    default='customer'
+)
     username=None
     email=models.EmailField(unique=True)
     objects=UserManager()

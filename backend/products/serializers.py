@@ -20,9 +20,11 @@ class ProductImageSerializer(serializers.ModelSerializer):
         fields=['id','product','image']
 class ProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
+    category_name=serializers.CharField(source='category.name',read_only=True)
+
     class Meta:
         model = product
-        fields = ['id','name', 'slug', 'description', 'stock','price', 'category', 'created_at']
+        fields = ['id','name', 'slug', 'description', 'stock','price', 'category', 'created_at','images','category_name']
         read_only_fields=['id','created_at']
         def validate_name(self,value):
             value=value.strip()
