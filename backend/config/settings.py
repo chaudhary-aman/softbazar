@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'accounts',
     'products',
     'cart',
-]
+    'orders',
+    ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

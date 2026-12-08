@@ -24,6 +24,7 @@ urlpatterns = [
     path('api/accounts/',include('accounts.urls')),
     path('api/products/',include('products.urls')),
     path('api/carts/',include('cart.urls')),
+    path('api/orders/',include('orders.urls')),
 ]
 if settings.DEBUG:
     urlpatterns+=static(

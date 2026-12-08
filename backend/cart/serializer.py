@@ -4,16 +4,27 @@ from rest_framework import serializers
 from .models import CartUser, CartItem
 from products.serializers import ProductSerializer
 
+
 class CartItemSerializer(serializers.ModelSerializer):
     product=ProductSerializer(read_only=True)
+    item_total=serializers.SerializerMethodField()
     class Meta:
         model=CartItem
-        fields=['id','product','quantity']
+        fields=['id','product','quantity','item_total']
+    def get_item_total(self,obj):
+        return obj.product.price * obj.quantity
+
 class CartUserSerializer(serializers.ModelSerializer):
     cart_items=CartItemSerializer( many=True,read_only=True)
+    car_total=serializers.SerializerMethodField()
     class Meta:
         model=CartUser
-        fields=['id','cart_items']
+        fields=['id','cart_items','cart_total']
+    def get_cart_total(self,obj):
+        total=0
+        for item in obj.cart_items.all():
+            total+=item.item_total
+        return total
 
 class AddToCartSerializer(serializers.Serializer):
     product_id=serializers.PrimaryKeyRelatedField(
