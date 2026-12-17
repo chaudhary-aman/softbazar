@@ -9,8 +9,8 @@ env/
 
 # Environment variables and secrets
 .env
-.env.*
-!.env.example
+
+.env.example
 
 # Django generated files
 db.sqlite3

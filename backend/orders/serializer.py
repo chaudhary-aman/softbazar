@@ -13,7 +13,6 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
-    total_price = serializers.SerializerMethodField()
     class Meta:
         model = Order
         fields = ['id', 'user', 'total_price', 'created_at', 'items']

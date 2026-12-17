@@ -21,25 +21,28 @@ class CheckOutView(APIView):
            
         with transaction.atomic():
             locked_products=list(product.objects.select_for_update().
-                                 filter(id__in=[item.product.id for item in cart_items])).order_by('id')
+                                 filter(id__in=[item.product.id for item in cart_items]).order_by('id'))
             product_dict={p.id:p for p in locked_products}
-            if item in cart_items:
-                        if item.quantity>item.product.stock:
-                            return Response({'error': f'Insufficient stock for {item.product.name}.'}, status=status.HTTP_400_BAD_REQUEST)
-                    total_price=Decimal('0.00')
-                    for item in cart_items:
-                        total_price+=item.product.price*item.quantity
+            for item in cart_items:
+                locked_product=product_dict[item.product.id]
+                if item.quantity>locked_product.stock:
+                    return Response({'error': f'Insufficient stock for {locked_product.name}.'}, status=status.HTTP_400_BAD_REQUEST)
+            total_price=Decimal('0.00')
+            for item in cart_items:
+                locked_product=product_dict[item.product.id]
+                total_price+=locked_product.price*item.quantity
             order=Order.objects.create(user=request.user,total_price=total_price)
             for item in cart_items:
+                locked_product=product_dict[item.product.id]
                 OrderItem.objects.create(
                     order=order,
-                    product=item.product,
+                    product=locked_product,
                     quantity=item.quantity,
-                    price=item.product.price,
-                    seller=item.product.seller
+                    price=locked_product.price,
+                    seller=locked_product.seller
                 )
-                item.product.stock-=item.quantity
-                item.product.save()
+                locked_product.stock-=item.quantity
+                locked_product.save()
             cart.cart_items.all().delete()
 
         
