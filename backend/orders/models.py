@@ -26,7 +26,7 @@ class OrderItem(models.Model):
 
 class Payment(models.Model):
     order=models.ForeignKey(Order, related_name='payments', on_delete=models.CASCADE)
-    payment_status = (
+    PAYMENT_STATUS = (
         ('initiated', 'Initiated'),
         ('pending', 'Pending'),
         ('completed', 'Completed'),
@@ -38,7 +38,7 @@ class Payment(models.Model):
     pid=models.CharField(max_length=100, blank=True, null=True,unique=True)
     transaction_id=models.CharField(max_length=100, blank=True, null=True,unique=True)
     amount=models.DecimalField(max_digits=10, decimal_places=2)
-    status=models.CharField(max_length=20, choices=payment_status, default='initiated')
+    status=models.CharField(max_length=20, choices=PAYMENT_STATUS, default='initiated')
     created_at=models.DateTimeField(auto_now_add=True)
 
                                               

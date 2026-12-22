@@ -19,35 +19,46 @@ class CartView(APIView):
 
 
 
-class AddToCartView(APIView):
-    permission_classes=[IsAuthenticated]
-    def post(self,request):
 
-        serializer=AddToCartSerializer(data=request.data)
+class AddToCartView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = AddToCartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-       
-        product=serializer.validated_data['product']
-        quantity=serializer.validated_data['quantity']
-         
-        cart,created=CartUser.objects.get_or_create(user=request.user)
+        product = serializer.validated_data['product']
+        quantity = serializer.validated_data['quantity']
 
-        cart_item,created=CartItem.objects.get_or_create(cart=cart,product=product).first()
-        if cart_item:
-            new_quality=cart_item.quantity+quantity
+        cart, cart_created = CartUser.objects.get_or_create(
+            user=request.user
+        )
+
+        cart_item, item_created = CartItem.objects.get_or_create(
+            cart=cart,
+            product=product,
+            defaults={'quantity': quantity}
+        )
+
+        if item_created:
+            new_quantity = quantity
         else:
-            new_quality=quantity
+            new_quantity = cart_item.quantity + quantity
 
-        if new_quality>product.stock:
-            return JsonResponse({'error': 'Insufficient stock for the requested quantity.'}, status=400) 
+        if new_quantity > product.stock:
+            return JsonResponse(
+                {'error': 'Insufficient stock for the requested quantity.'},
+                status=400
+            )
 
-        if cart_item:
-            cart_item.quantity=new_quality
+        if not item_created:
+            cart_item.quantity = new_quantity
             cart_item.save()
-        if not created:
-            cart
-            cart_item.save()
-            return JsonResponse({'message': 'Product added to cart successfully.'})
+
+        return JsonResponse(
+            {'message': 'Product added to cart successfully.'},
+            status=200
+        )
 
 class UpdateCartItemView(APIView):
     permission_classes=[IsAuthenticated]

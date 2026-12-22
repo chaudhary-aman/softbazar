@@ -18,7 +18,15 @@ from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env.example')
+load_dotenv(BASE_DIR / '.env')
+
+# eSewa Payment Gateway Configuration
+
+ESEWA_PRODUCT_CODE = os.getenv('ESEWA_PRODUCT_CODE')
+ESEWA_SECRET_KEY = os.getenv('ESEWA_SECRET_KEY')
+
+ESEWA_FORM_URL = os.getenv('ESEWA_FORM_URL')
+ESEWA_STATUS_URL = os.getenv('ESEWA_STATUS_URL')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
