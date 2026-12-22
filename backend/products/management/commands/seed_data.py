@@ -91,7 +91,9 @@ class Command(BaseCommand):
             self.stdout.write("100 sellers ready.")
 
             # 3. Create customers
-            for number in range(1, 901):
+            created_customers = 0
+
+            for number in range(1, 10001):
 
                 email = f"customer{number}@softbazar.test"
 
@@ -106,8 +108,12 @@ class Command(BaseCommand):
                 if created:
                     customer.set_password("Customer@12345")
                     customer.save(update_fields=["password"])
+                    created_customers += 1
 
-            self.stdout.write("900 customers ready.")
+            self.stdout.write(
+                f"Customers ready: 10000 "
+                f"(newly created: {created_customers})"
+            )
 
             # 4. Create products and images
             created_products = 0
@@ -165,4 +171,4 @@ class Command(BaseCommand):
         self.stdout.write(f"Products created: {created_products}")
         self.stdout.write(f"Images connected: {created_images}")
         self.stdout.write(f"Sellers available: {len(sellers)}")
-        self.stdout.write("Customers available: 900")
+        self.stdout.write("Customers available: 10000")

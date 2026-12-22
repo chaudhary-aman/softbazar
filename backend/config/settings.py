@@ -28,6 +28,10 @@ ESEWA_SECRET_KEY = os.getenv('ESEWA_SECRET_KEY')
 ESEWA_FORM_URL = os.getenv('ESEWA_FORM_URL')
 ESEWA_STATUS_URL = os.getenv('ESEWA_STATUS_URL')
 
+# OpenAI Configuration
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-6.3-astra')
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -53,6 +57,8 @@ INSTALLED_APPS = [
     'products',
     'cart',
     'orders',
+    'AI',
+   
     ]
 
 MIDDLEWARE = [
@@ -165,3 +171,9 @@ SIMPLE_JWT = {
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR/'media'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
