@@ -17,4 +17,6 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = ['id', 'user', 'total_price', 'created_at', 'items']
     
-    
+
+class PaymentInitiationSerializer(serializers.Serializer):
+    order_id=serializers.IntegerField(min_value=1)

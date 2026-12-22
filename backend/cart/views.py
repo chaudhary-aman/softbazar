@@ -10,12 +10,16 @@ from .serializer import (
     CartUserSerializer
 )
 from django.shortcuts import get_object_or_404
+from django.db import transaction
 
 class CartView(APIView):
     permission_classes=[IsAuthenticated]
     def get(self,request):
         cart,created=CartUser.objects.get_or_create(user=request.user)
-        return JsonResponse({'cart_id': cart.id, 'user_id': request.user.id, 'created': created})
+
+        serializer=CartUserSerializer(cart)
+        return JsonResponse(serializer.data,safe=False)
+
 
 
 
@@ -30,30 +34,34 @@ class AddToCartView(APIView):
         product = serializer.validated_data['product']
         quantity = serializer.validated_data['quantity']
 
-        cart, cart_created = CartUser.objects.get_or_create(
-            user=request.user
-        )
-
-        cart_item, item_created = CartItem.objects.get_or_create(
-            cart=cart,
-            product=product,
-            defaults={'quantity': quantity}
-        )
-
-        if item_created:
-            new_quantity = quantity
-        else:
-            new_quantity = cart_item.quantity + quantity
-
-        if new_quantity > product.stock:
-            return JsonResponse(
-                {'error': 'Insufficient stock for the requested quantity.'},
-                status=400
+        with transaction.atomic():
+            cart, created = CartUser.objects.get_or_create(
+                user=request.user
             )
 
-        if not item_created:
-            cart_item.quantity = new_quantity
-            cart_item.save()
+            cart_item = CartItem.objects.filter(
+                cart=cart,
+                product=product
+            ).first()
+
+            current_quantity = cart_item.quantity if cart_item else 0
+            new_quantity = current_quantity + quantity
+
+            if new_quantity > product.stock:
+                return JsonResponse(
+                    {'error': 'Insufficient stock for the requested quantity.'},
+                    status=400
+                )
+
+            if cart_item:
+                cart_item.quantity = new_quantity
+                cart_item.save(update_fields=['quantity'])
+            else:
+                CartItem.objects.create(
+                    cart=cart,
+                    product=product,
+                    quantity=quantity
+                )
 
         return JsonResponse(
             {'message': 'Product added to cart successfully.'},

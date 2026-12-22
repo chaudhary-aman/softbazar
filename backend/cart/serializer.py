@@ -16,14 +16,14 @@ class CartItemSerializer(serializers.ModelSerializer):
 
 class CartUserSerializer(serializers.ModelSerializer):
     cart_items=CartItemSerializer( many=True,read_only=True)
-    car_total=serializers.SerializerMethodField()
+    cart_total=serializers.SerializerMethodField()
     class Meta:
         model=CartUser
         fields=['id','cart_items','cart_total']
     def get_cart_total(self,obj):
         total=0
         for item in obj.cart_items.all():
-            total+=item.item_total
+            total+=item.product.price * item.quantity
         return total
 
 class AddToCartSerializer(serializers.Serializer):
