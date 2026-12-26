@@ -1,10 +1,6 @@
 from openai import OpenAI
 from django.conf import settings
-
-
-
-client=OpenAI(api_key=settings.OPENAI_API_KEY)
-
+import requests
 
 def generate_product_summary(product):
     prompt=f"""
@@ -27,8 +23,18 @@ def generate_product_summary(product):
     - If information is missing, do not assume it.
     """
     try:
-        response=client.responses.create(model=settings.OPENAI_MODEL,input=prompt,)
-        return response.output_text
-    except Exception:
+        response=requests.post(
+            f"{settings.OLLAMA_BASE_URL}/api/generate",
+            json={
+                "model":settings.OLLAMA_MODEL,
+                "prompt":prompt,
+                "stream":False
+            },
+            timeout=120
+        )
+        response.raise_for_status()
+        return response.json()["response"]
+    
+    except requests.RequestException:
         return "Unable to generate product summary at this time."
 

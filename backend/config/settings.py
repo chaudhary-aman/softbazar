@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'cart',
     'orders',
     'AI',
+    'django.contrib.postgres'
    
     ]
 
@@ -102,6 +103,7 @@ DATABASES = {
         'PASSWORD':os.getenv('DB_PASSWORD'),
         'HOST':os.getenv('DB_HOST'),
         'PORT':os.getenv('DB_PORT'),
+        
         
     }
 
@@ -176,4 +178,26 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+}
+
+OLLAMA_BASE_URL=os.getenv("OLLAMA_BASE_URL",
+                          "HTTP://LOCALHOST:11434"
+                          )
+
+OLLAMA_MODEL = os.getenv(
+    "OLLAMA_MODEL",
+    "llama3.2:3b"
+)
+
+# Redis Cache Configuration
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://redis:6379/1",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+        "TIMEOUT": 300,
+    }
 }

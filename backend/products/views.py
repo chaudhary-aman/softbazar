@@ -7,6 +7,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import DestroyAPIView, CreateAPIView
 from django.db.models import Q
 from .pagination import ProductPagination
+from django.core.cache import cache
+from rest_framework.response import Response
 
 class Category(ListCreateAPIView):
     queryset=category.objects.all()
@@ -24,7 +26,7 @@ class ProductListCreateView(ListCreateAPIView):
     permission_classes=[IsSellerOrReadOnly]
     pagination_class=ProductPagination
     def get_queryset(self):
-            products=product.objects.all()
+            products=product.objects.select_related('category','seller').prefetch_related('images')
             category_id=self.request.query_params.get('category')
             search=self.request.query_params.get('search')
             if category_id:
@@ -52,9 +54,37 @@ class ProductListCreateView(ListCreateAPIView):
         serializer.save(seller=self.request.user)
 
 class ProductDetailView(RetrieveUpdateDestroyAPIView):
-    queryset = product.objects.all()
+    queryset = product.objects.select_related('category','seller').prefetch_related('images')
     serializer_class = ProductSerializer
     permission_classes = [IsSellerOrReadOnly]
+
+    def retrieve(self, request, *args, **kwargs):
+        product_id=kwargs["pk"]
+        cache_key=f"product:{product_id}"
+        cached_product=cache.get(cache_key)
+
+        if cached_product is not None:
+            print("Cache hit")
+            return Response(cached_product)
+
+        print("cache miss")
+
+        instance=self.get_object()
+        serializer=self.get_serializer(instance)
+
+        cache.set(cache_key,serializer.data,timeout=300)
+
+        return Response(serializer.data)
+
+    def perform_update(self,serializer):
+        instance=serializer.save()
+        cache.delete(f"product:{instance.pk}")
+
+    def perform_destroy(self, instance):
+        cache.delete(f"product:{instance.pk}")
+        instance.delete()
+
+        
 
 class ProductImageUploadView(CreateAPIView):
     serializer_class = ProductImageSerializer
@@ -75,3 +105,4 @@ class ProductImageDeleteView(DestroyAPIView):
     def perform_destroy(self,instance):
         instance.image.delete(save=False)
         instance.delete()
+    

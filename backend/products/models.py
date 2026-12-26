@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.base_user import BaseUserManager
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 
 
 class category(models.Model):
@@ -24,6 +25,31 @@ class product(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return self.name
+
+    class Meta:
+        indexes = [
+            GinIndex(
+                fields=['name'],
+                opclasses=['gin_trgm_ops'],
+                name='product_name_trgm_idx'
+            ),
+            GinIndex(
+                fields=['description'],
+                opclasses=['gin_trgm_ops'],
+                name='product_desc_trgm_idx'
+            ),
+            models.Index(
+                fields=['price'],
+                name='product_price_idx'
+            ),
+            models.Index(
+                fields=['created_at'],
+                name='product_created_idx'
+            ),
+        ]
+
+
+
 
 class ProductImage(models.Model):
     product=models.ForeignKey(product,on_delete=models.CASCADE,related_name='images')
