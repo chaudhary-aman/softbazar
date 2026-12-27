@@ -36,12 +36,15 @@ OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-6.3-astra')
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ct)jv46f=m%$yv$0f+h9y#-7vkl)m553z!eu2#d-l9+r%r&u6w'
-
+SECRET_KEY=os.environ['SECRET_KEY']
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG','False').lower()=='true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS','').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -201,3 +204,11 @@ CACHES = {
         "TIMEOUT": 300,
     }
 }
+
+# HTTPS security
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+SECURE_SSL_REDIRECT = True
