@@ -9,16 +9,54 @@ from django.db.models import Q
 from .pagination import ProductPagination
 from django.core.cache import cache
 from rest_framework.response import Response
+import hashlib
 
+def invalidate_product_list_cache():
+    cache.add("products:list:version", 1, timeout=None)
+    cache.incr("products:list:version")
+
+def invalidate_category_list_cache():
+    cache.add("categories:list:version", 1, timeout=None)
+    cache.incr("categories:list:version")
 class Category(ListCreateAPIView):
     queryset=category.objects.all()
     serializer_class=CategorySerializer
     permission_classes=[IsAuthenticatedOrReadOnly]
 
+    def list(self, request, *args, **kwargs):
+        version = cache.get("categories:list:version", 1)
+        cache_key = f"categories:list:v{version}"
+
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            print("Category list cache hit")
+            return Response(cached_data)
+
+        print("Category list cache miss")
+
+        response = super().list(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            cache.set(cache_key, response.data, timeout=300)
+
+        return response
+    def perform_create(self, serializer):
+        serializer.save()
+        invalidate_category_list_cache()
+
 class CategoryDetailView(RetrieveUpdateDestroyAPIView):
     queryset=category.objects.all()
     serializer_class=CategorySerializer
     permission_classes=[IsAuthenticatedOrReadOnly]
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_category_list_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_category_list_cache()
 
 class ProductListCreateView(ListCreateAPIView):
     
@@ -49,9 +87,31 @@ class ProductListCreateView(ListCreateAPIView):
 
     
             return products
+    
+    def list(self, request, *args, **kwargs):
+        query = request.get_full_path()
+        query_hash = hashlib.sha256(query.encode()).hexdigest()
+        version = cache.get("products:list:version", 1)
+        cache_key = f"products:list:v{version}:{query_hash}"
 
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            print("Product list cache hit")
+            return Response(cached_data)
+
+        print("Product list cache miss")
+
+        response = super().list(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            cache.set(cache_key, response.data, timeout=60)
+
+        return response
+    
     def perform_create(self, serializer):
         serializer.save(seller=self.request.user)
+        invalidate_product_list_cache()
 
 class ProductDetailView(RetrieveUpdateDestroyAPIView):
     queryset = product.objects.select_related('category','seller').prefetch_related('images')
@@ -76,13 +136,15 @@ class ProductDetailView(RetrieveUpdateDestroyAPIView):
 
         return Response(serializer.data)
 
-    def perform_update(self,serializer):
-        instance=serializer.save()
+    def perform_update(self, serializer):
+        instance = serializer.save()
         cache.delete(f"product:{instance.pk}")
+        invalidate_product_list_cache()
 
     def perform_destroy(self, instance):
         cache.delete(f"product:{instance.pk}")
         instance.delete()
+        invalidate_product_list_cache()
 
         
 
@@ -90,11 +152,16 @@ class ProductImageUploadView(CreateAPIView):
     serializer_class = ProductImageSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
-    def perform_create(self,serializer):
-       product=serializer.validated_data['product']
-       if product.seller!=self.request.user:
-           raise PermissionDenied("access denied: you are not the seller of this product")
-       serializer.save()
+    def perform_create(self, serializer):
+        product = serializer.validated_data['product']
+
+        if product.seller != self.request.user:
+            raise PermissionDenied("access denied: you are not the seller of this product")
+
+        serializer.save()
+        cache.delete(f"product:{product.pk}")
+        invalidate_product_list_cache()
+
 class ProductImageDeleteView(DestroyAPIView):
     serializer_class=ProductImageSerializer
     permission_classes=[IsAuthenticatedOrReadOnly]
@@ -102,7 +169,9 @@ class ProductImageDeleteView(DestroyAPIView):
         return ProductImage.objects.filter(
             product__seller=self.request.user
         )
-    def perform_destroy(self,instance):
+    def perform_destroy(self, instance):
+        product_id = instance.product_id
         instance.image.delete(save=False)
         instance.delete()
-    
+        cache.delete(f"product:{product_id}")
+        invalidate_product_list_cache()

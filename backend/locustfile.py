@@ -6,6 +6,9 @@ from locust import HttpUser, task, between
 
 class SoftBazarUser(HttpUser):
     wait_time = between(1, 3)
+    def on_start(self):
+        self.client.verify = False
+    
 
     product_ids = []
     category_ids = []

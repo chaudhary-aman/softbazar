@@ -22,3 +22,7 @@ staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+/backend/softbazar_backup.dump
+/backend/nginx/ssl/
+
+baseline_*.csv
