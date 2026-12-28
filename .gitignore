@@ -26,3 +26,5 @@ Thumbs.db
 /backend/nginx/ssl/
 
 baseline_*.csv
+
+results_*.csv
