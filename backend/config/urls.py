@@ -18,21 +18,6 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-
-urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/accounts/',include('accounts.urls')),
-    path('api/products/',include('products.urls')),
-    path('api/carts/',include('cart.urls')),
-    path('api/orders/',include('orders.urls')),
-    path('api/ai/',include('AI.urls')),
-    path("health/", health_check),
-]
-if settings.DEBUG:
-    urlpatterns+=static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
 from django.core.cache import cache
 from django.http import JsonResponse
 
@@ -48,3 +33,17 @@ def health_check(request):
             "status": "error",
             "error": str(e)
         }, status=500)
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/accounts/',include('accounts.urls')),
+    path('api/products/',include('products.urls')),
+    path('api/carts/',include('cart.urls')),
+    path('api/orders/',include('orders.urls')),
+    path('api/ai/',include('AI.urls')),
+    path("health/", health_check),
+]
+if settings.DEBUG:
+    urlpatterns+=static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
