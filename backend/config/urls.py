@@ -26,9 +26,25 @@ urlpatterns = [
     path('api/carts/',include('cart.urls')),
     path('api/orders/',include('orders.urls')),
     path('api/ai/',include('AI.urls')),
+    path("health/", health_check),
 ]
 if settings.DEBUG:
     urlpatterns+=static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT
     )
+from django.core.cache import cache
+from django.http import JsonResponse
+
+def health_check(request):
+    try:
+        cache.set("health_check", "ok", 30)
+        return JsonResponse({
+            "status": "ok",
+            "cache": cache.get("health_check")
+        })
+    except Exception as e:
+        return JsonResponse({
+            "status": "error",
+            "error": str(e)
+        }, status=500)
