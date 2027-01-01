@@ -1,56 +1,74 @@
 
 services:
   web:
+    build: .
+    container_name: softbazar-web
+    restart: unless-stopped
+
+    command: >
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers 6
+      --max-requests 1000
+      --max-requests-jitter 100
+      --graceful-timeout 30
+
     volumes:
       - static_data:/app/staticfiles
       - media_data:/app/media
-    build: .
-    container_name: softbazar-web
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 6
-    
+
     env_file:
       - .env
+
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_started
+
   db:
     image: postgres:19
     container_name: softbazar-db
+    restart: unless-stopped
+
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-    
+
     volumes:
       - postgres_data:/var/lib/postgresql
+
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-
   redis:
     image: redis:7-alpine
     container_name: softbazar-redis
-    
-  
+    restart: unless-stopped
+
   nginx:
     image: nginx:alpine
     container_name: softbazar-nginx
+    restart: unless-stopped
+
     ports:
       - "8081:80"
       - "8443:443"
+
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/ssl:/etc/nginx/ssl:ro
       - static_data:/app/staticfiles:ro
       - media_data:/app/media:ro
+
     depends_on:
       - web
+
 volumes:
-    postgres_data:
-    static_data:
-    media_data:
+  postgres_data:
+  static_data:
+  media_data:
