@@ -48,7 +48,7 @@ pytest==9.2.0
 python-dotenv==1.2.4
 python-engineio==4.15.3
 python-socketio==5.20.0
-pywin32==312
+
 pyzmq==27.3.0
 redis==8.2.1
 requests==2.34.2
