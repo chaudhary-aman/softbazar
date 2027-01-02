@@ -1,3 +1,4 @@
+from decimal import Decimal
 
 from products.models import product
 from rest_framework import serializers
@@ -11,7 +12,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     class Meta:
         model=CartItem
         fields=['id','product','quantity','item_total']
-    def get_item_total(self,obj):
+    def get_item_total(self,obj) -> Decimal:
         return obj.product.price * obj.quantity
 
 class CartUserSerializer(serializers.ModelSerializer):
@@ -20,7 +21,7 @@ class CartUserSerializer(serializers.ModelSerializer):
     class Meta:
         model=CartUser
         fields=['id','cart_items','cart_total']
-    def get_cart_total(self,obj):
+    def get_cart_total(self,obj) -> Decimal:
         total=0
         for item in obj.cart_items.all():
             total+=item.product.price * item.quantity

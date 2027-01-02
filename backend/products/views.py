@@ -126,7 +126,9 @@ class ProductListCreateView(ListCreateAPIView):
         }
 
         if sort in sort_options:
-            products = products.order_by(sort_options[sort])
+            products = products.order_by(sort_options[sort], "pk")
+        else:
+            products = products.order_by("pk")
 
         return products
 

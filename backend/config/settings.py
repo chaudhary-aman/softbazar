@@ -61,7 +61,9 @@ INSTALLED_APPS = [
     'cart',
     'orders',
     'AI',
-    'django.contrib.postgres'
+    'django.contrib.postgres',
+    'drf_spectacular',
+
    
     ]
 
@@ -180,6 +182,7 @@ REST_FRAMEWORK={
     'DEFAULT_AUTHENTICATION_CLASSES':[
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        
     ],
 
 }
@@ -198,6 +201,7 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 OLLAMA_BASE_URL=os.getenv("OLLAMA_BASE_URL",

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from .models import Order, OrderItem
 from rest_framework import serializers
 from products.serializers import ProductSerializer
@@ -8,7 +9,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
         fields = ['id', 'product', 'quantity', 'price', 'seller','item_total']
-    def get_item_total(self, obj):
+    def get_item_total(self, obj) -> Decimal:
         return obj.quantity * obj.price
 
 class OrderSerializer(serializers.ModelSerializer):

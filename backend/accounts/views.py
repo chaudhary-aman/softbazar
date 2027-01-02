@@ -1,3 +1,5 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from config.api_schema import MessageSerializer, ProfileSerializer, LoginResponseSerializer
 from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -8,6 +10,7 @@ from .serializers import loginSerializer
 from .serializers import AccountUpdateSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
+@extend_schema_view(post=extend_schema(request=RegisterSerializer, responses={201: MessageSerializer}))
 class RegisterView(APIView):
    # throttle_classes=[AnonRateThrottle]
 
@@ -17,6 +20,7 @@ class RegisterView(APIView):
             serializer.save()
             return Response({"message":"Account created successfully"},status=status.HTTP_201_CREATED)
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+@extend_schema_view(post=extend_schema(request=loginSerializer, responses=LoginResponseSerializer))
 class loginView(APIView):
     def post(self,request):
         serializer=loginSerializer(data=request.data,context={'request':request})
@@ -31,6 +35,7 @@ class loginView(APIView):
                 },status=status.HTTP_200_OK)
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
+@extend_schema_view(get=extend_schema(responses=ProfileSerializer), put=extend_schema(request=AccountUpdateSerializer, responses=MessageSerializer), patch=extend_schema(request=AccountUpdateSerializer, responses=MessageSerializer))
 class profiles(APIView):
     permission_classes=[IsAuthenticated]
 

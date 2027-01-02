@@ -1,3 +1,5 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from config.api_schema import MessageSerializer
 
 from django.http import JsonResponse
 from rest_framework.views import APIView
@@ -12,6 +14,7 @@ from .serializer import (
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 
+@extend_schema_view(get=extend_schema(responses=CartUserSerializer))
 class CartView(APIView):
     permission_classes=[IsAuthenticated]
     def get(self,request):
@@ -24,6 +27,7 @@ class CartView(APIView):
 
 
 
+@extend_schema_view(post=extend_schema(request=AddToCartSerializer, responses=MessageSerializer))
 class AddToCartView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -68,6 +72,7 @@ class AddToCartView(APIView):
             status=200
         )
 
+@extend_schema_view(patch=extend_schema(request=UpdateCartItemSerializer, responses=MessageSerializer))
 class UpdateCartItemView(APIView):
     permission_classes=[IsAuthenticated]
     def patch(self,request,item_id):
@@ -81,6 +86,7 @@ class UpdateCartItemView(APIView):
         cart_item.save()
         return JsonResponse({'message': 'Cart item updated successfully.'})
 
+@extend_schema_view(delete=extend_schema(responses=MessageSerializer))
 class DeleteCartItemView(APIView):
     permission_classes=[IsAuthenticated]
     def delete(self,request,item_id):

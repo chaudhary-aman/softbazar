@@ -20,6 +20,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.core.cache import cache
 from django.http import JsonResponse
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularSwaggerView,
+)
 
 def health_check(request):
     try:
@@ -41,6 +45,13 @@ urlpatterns = [
     path('api/orders/',include('orders.urls')),
     path('api/ai/',include('AI.urls')),
     path("health/", health_check),
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+
+path(
+    'api/docs/',
+    SpectacularSwaggerView.as_view(url_name='schema'),
+    name='swagger-ui',
+),
 ]
 if settings.DEBUG:
     urlpatterns+=static(

@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: checkout_bench
+      POSTGRES_USER: checkout_bench
+      POSTGRES_PASSWORD: checkout_bench_local
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkout_bench -d checkout_bench"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  web:
+    image: backend-web:latest
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.test_settings
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: checkout_bench
+      DB_USER: checkout_bench
+      DB_PASSWORD: checkout_bench_local
+    volumes:
+      - ./orders/seed_checkout_bench.py:/bench/seed.py:ro
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py shell < /bench/seed.py &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000
+      --worker-class gthread --workers 8 --threads 4"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./nginx/checkout-bench.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web

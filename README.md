@@ -1,56 +1,30 @@
-# SoftBazar — E-Commerce Backend
+# SoftBazar — Multi-Vendor E-Commerce Backend
 
-A full-stack-ready e-commerce backend built with Django REST Framework and PostgreSQL. SoftBazar provides REST APIs for user authentication, product management, shopping carts, order processing, eSewa payment integration, and AI-powered product summaries.
+A production-oriented e-commerce backend built with **Django REST Framework, PostgreSQL, and Redis**.
 
-The project uses Docker Compose, Gunicorn, Nginx, and Redis to demonstrate a production-oriented backend architecture.
+SoftBazar provides REST APIs for customer and seller authentication, product management, shopping carts, order processing, eSewa payment integration, and AI-powered product summaries.
 
-## Features
+The project demonstrates practical backend engineering concepts including transaction management, concurrency control, payment verification, caching, API documentation, containerization, and performance testing.
 
-### Authentication and Authorization
-- Custom user model with email-based authentication.
-- JWT authentication using SimpleJWT.
-- Role-based permissions for customers and sellers.
-- Protected API endpoints.
+## Key Features
 
-### Product Management
-- Product and category management.
-- Product image uploads.
-- Product search, filtering, and sorting.
-- Pagination.
-- Seller-specific product permissions.
-
-### Shopping Cart and Orders
-- Add, update, and remove cart items.
-- User-specific shopping carts.
-- Checkout and order creation.
-- Database transactions and row-level locking to help prevent race conditions.
-- Order history.
-
-### Payment Integration
-- eSewa sandbox payment integration.
-- Payment initiation and callback handling.
-- HMAC signature verification.
-- Transaction status verification before marking orders as paid.
-
-### AI Product Summaries
-- AI-generated product descriptions using Ollama.
-- Product information is used as input to generate summaries.
-
-### Performance and Infrastructure
-- Redis caching for product and category APIs.
-- Cache invalidation when relevant product or category data changes.
-- PostgreSQL database.
-- Gunicorn application server.
-- Nginx reverse proxy.
-- Docker Compose for local service orchestration.
-- HTTPS configuration for local development.
-- Locust-based load testing.
+- **Authentication:** Custom email-based user model, JWT authentication, and role-based permissions.
+- **Product Management:** Products, categories, image uploads, search, filtering, sorting, and pagination.
+- **Shopping Cart:** User-specific carts with item management.
+- **Order Processing:** Transactional checkout, stock validation, row-level locking, and order history.
+- **Payment Integration:** eSewa sandbox integration, HMAC-SHA256 signature verification, and server-to-server transaction verification.
+- **AI Integration:** AI-generated product summaries using Ollama.
+- **Caching:** Redis caching for product and category APIs, with cache invalidation.
+- **API Documentation:** OpenAPI schema and interactive Swagger UI.
+- **Deployment:** Docker Compose, Gunicorn, Nginx, and local HTTPS.
+- **Testing:** Functional, payment, concurrency, and performance testing.
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Backend | Python, Django, Django REST Framework |
+| Language | Python |
+| Backend | Django, Django REST Framework |
 | Database | PostgreSQL |
 | Authentication | SimpleJWT |
 | Caching | Redis |
@@ -59,32 +33,51 @@ The project uses Docker Compose, Gunicorn, Nginx, and Redis to demonstrate a pro
 | Application Server | Gunicorn |
 | Reverse Proxy | Nginx |
 | Containerization | Docker, Docker Compose |
-| Load Testing | Locust |
+| API Documentation | drf-spectacular, Swagger UI |
 | Testing | Django Test Framework, DRF API Tests |
+| Load Testing | Locust |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    Client[Client / API Consumer]
-    Nginx[Nginx Reverse Proxy]
-    Gunicorn[Gunicorn]
-    Django[Django REST Framework]
+    Client["Client / API Consumer"]
+    Nginx["Nginx Reverse Proxy"]
+    Gunicorn["Gunicorn"]
+    Django["Django REST Framework"]
 
-    DB[(PostgreSQL)]
-    Redis[(Redis Cache)]
-    Esewa[eSewa Sandbox]
-    Ollama[Ollama AI Service]
+    Accounts["Accounts"]
+    Products["Products"]
+    Cart["Cart"]
+    Orders["Orders and Payments"]
+    AI["AI Integration"]
+
+    DB[("PostgreSQL")]
+    Redis[("Redis")]
+    Esewa["eSewa Sandbox"]
+    Ollama["Ollama"]
 
     Client --> Nginx
     Nginx --> Gunicorn
     Gunicorn --> Django
 
-    Django --> DB
-    Django --> Redis
-    Django --> Esewa
-    Django --> Ollama
+    Django --> Accounts
+    Django --> Products
+    Django --> Cart
+    Django --> Orders
+    Django --> AI
+
+    Accounts --> DB
+    Products --> DB
+    Cart --> DB
+    Orders --> DB
+
+    Products <--> Redis
+    Orders <--> Esewa
+    AI --> Ollama
 ```
+
+For detailed application architecture, request flows, database relationships, checkout transactions, payment verification, and deployment diagrams, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## Project Structure
 
@@ -92,6 +85,7 @@ flowchart TD
 softbazar/
 │
 ├── README.md
+├── ARCHITECTURE.md
 ├── .gitignore
 │
 └── backend/
@@ -114,9 +108,9 @@ softbazar/
     └── locustfile_auth.py
 ```
 
-## Running Locally with Docker
+## Getting Started
 
-SoftBazar is designed to be run locally using Docker Compose. It is not currently hosted as a public API.
+SoftBazar is configured for local deployment using Docker Compose. It is not currently hosted as a public API.
 
 ### Prerequisites
 
@@ -133,40 +127,29 @@ cd softbazar/backend
 
 ### 2. Configure environment variables
 
-Create your local environment file:
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-On Windows PowerShell, use:
+Configure the required database, Django, eSewa, and AI environment variables.
 
-```powershell
-Copy-Item .env.example .env
-```
+Do not commit your `.env` file or expose credentials.
 
-Update `.env` with your own local configuration. Do not commit this file.
-
-### 3. Start the services
+### 3. Start the application
 
 ```bash
 docker compose up -d --build
 ```
 
-This starts the application services:
-
-- Django application running through Gunicorn.
-- PostgreSQL database.
-- Redis cache.
-- Nginx reverse proxy.
-
-### 4. Run database migrations
+### 4. Apply database migrations
 
 ```bash
 docker compose exec web python manage.py migrate
 ```
 
-### 5. Create an administrator account
+### 5. Create an administrator
 
 ```bash
 docker compose exec web python manage.py createsuperuser
@@ -180,19 +163,22 @@ docker compose exec web python manage.py collectstatic --noinput
 
 ### 7. Access the application
 
-The local Nginx configuration uses:
+| Service | Local URL |
+|---|---|
+| API | https://localhost:8443/api/ |
+| Swagger UI | https://localhost:8443/api/docs/ |
+| OpenAPI Schema | https://localhost:8443/api/schema/ |
+| Django Admin | https://localhost:8443/admin/ |
 
-- HTTPS: `https://localhost:8443`
-- HTTP: `http://localhost:8081` (redirects to HTTPS)
-- Django Admin: `https://localhost:8443/admin/`
+**Note:** The local HTTPS certificate is self-signed, so your browser may display a security warning.
 
-The local HTTPS certificate is self-signed, so your browser may display a security warning.
+The AI summary feature requires an accessible Ollama instance and a downloaded model. Configure `OLLAMA_BASE_URL` and `OLLAMA_MODEL`.
 
-**Note:** The AI summary feature requires an accessible Ollama instance and a downloaded model. Configure `OLLAMA_BASE_URL` and `OLLAMA_MODEL` in your environment. Payment processing uses the eSewa sandbox, not live payments.
+Payment processing uses the eSewa sandbox, not live payments.
 
-## API Endpoints
+## API Overview
 
-All API endpoints use the `/api/` prefix.
+All endpoints use the `/api/` prefix.
 
 ### Accounts
 
@@ -209,35 +195,35 @@ All API endpoints use the `/api/` prefix.
 |---|---|---|
 | GET, POST | `/api/products/` | List or create products |
 | GET, POST | `/api/products/categories/` | List or create categories |
-| GET, PUT, PATCH, DELETE | `/api/products/categories/{id}/` | Manage a category |
-| GET, PUT, PATCH, DELETE | `/api/products/products/{id}/` | Retrieve or manage a product |
-| POST | `/api/products/images/` | Upload a product image |
-| DELETE | `/api/products/images/{id}/` | Delete a product image |
+| GET, PUT, PATCH, DELETE | `/api/products/categories/{id}/` | Manage categories |
+| GET, PUT, PATCH, DELETE | `/api/products/products/{id}/` | Manage products |
+| POST | `/api/products/images/` | Upload product image |
+| DELETE | `/api/products/images/{id}/` | Delete product image |
 
 ### Shopping Cart
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/carts/views/` | Retrieve the current user's cart |
-| POST | `/api/carts/adds/` | Add a product to the cart |
-| PATCH | `/api/carts/items/{item_id}/` | Update a cart item |
-| DELETE | `/api/carts/delete/{item_id}/` | Remove a cart item |
+| GET | `/api/carts/views/` | Retrieve current user's cart |
+| POST | `/api/carts/adds/` | Add product to cart |
+| PATCH | `/api/carts/items/{item_id}/` | Update cart item |
+| DELETE | `/api/carts/delete/{item_id}/` | Remove cart item |
 
 ### Orders and Payments
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/orders/checkout/` | Create an order from the cart |
-| POST | `/api/orders/payment/initiate/` | Initiate eSewa payment |
-| GET | `/api/orders/my-orders/` | Retrieve the user's orders |
-| GET/POST | `/api/orders/payment/success/` | Handle payment success callback |
-| GET/POST | `/api/orders/payment/failure/` | Handle payment failure callback |
+| POST | `/api/orders/checkout/` | Create an order |
+| POST | `/api/orders/payment/initiate/` | Initiate payment |
+| GET | `/api/orders/my-orders/` | Retrieve order history |
+| GET | `/api/orders/payment/success/` | Handle payment success callback |
+| GET | `/api/orders/payment/failure/` | Handle payment failure callback |
 
-### AI Product Summary
+### AI
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/ai/product/{product_id}/summary/` | Generate a product summary |
+| GET | `/api/ai/product/{product_id}/summary/` | Generate product summary |
 
 Protected endpoints require JWT authentication.
 
@@ -247,21 +233,46 @@ Example authorization header:
 Authorization: Bearer <access_token>
 ```
 
+For complete API schemas and interactive testing, visit the Swagger UI.
+
 ## Testing
 
-Run the test suite using:
+SoftBazar includes functional, integration, payment, and concurrency tests.
+
+### Recorded Test Results
+
+| Test | Result |
+|---|---|
+| Functional and AI tests | 16 passed |
+| Concurrent checkout | Passed |
+| Concurrent payment initiation | Passed |
+| Concurrent payment callbacks | Passed |
+| eSewa successful callback | Passed |
+| eSewa status API failure | Passed |
+| Django system check | Passed |
+| Nginx configuration validation | Passed |
+
+Run the functional test suite:
 
 ```bash
-docker compose exec web python manage.py test --settings=config.test_settings
+docker compose run --rm -T web python manage.py test \
+orders.test_business_flows AI.tests \
+--settings=config.test_settings --noinput
 ```
 
-The project has previously passed a suite of **79 tests** covering application functionality.
+Run the concurrency tests:
 
-## Load Testing
+```bash
+docker compose run --rm -T web python manage.py test \
+orders.test_business_flows.ConcurrentBusinessFlowTests \
+--settings=config.test_settings --noinput
+```
+
+## Performance Testing
 
 Locust is used to evaluate API performance under concurrent user activity.
 
-Previously recorded local benchmark:
+### Recorded Browsing Benchmark
 
 | Metric | Result |
 |---|---:|
@@ -274,34 +285,44 @@ Previously recorded local benchmark:
 | Average response time | 183.63 ms |
 | Average throughput | 389.83 requests/sec |
 
-These results are from a local test environment. They are not a guarantee of production performance and depend on hardware, test configuration, database state, and workload.
+### Checkout Benchmark
 
-## Environment Variables
+| Metric | Result |
+|---|---:|
+| Total requests | 1,373 |
+| Failed requests | 0 |
+| Throughput | 90.9 requests/sec |
+| 95th percentile latency | 108.4 ms |
 
-Create a `.env` file inside `backend/` using `.env.example` as a template.
+These are historical local benchmark results. They are not production performance guarantees and depend on hardware, workload, and configuration.
 
-Important configuration includes:
+## Environment Configuration
+
+The application uses environment variables for:
 
 - Django secret key and debug mode.
-- PostgreSQL database credentials.
-- eSewa sandbox configuration.
-- Ollama URL and model configuration.
+- PostgreSQL credentials.
+- Redis configuration.
+- eSewa sandbox credentials.
+- Ollama URL and model.
+- Allowed hosts and security settings.
 
-Never commit real credentials, private keys, or your local `.env` file.
+Never commit real credentials, private keys, or local environment files.
 
 ## Future Improvements
 
-- Expand automated test coverage.
-- Add CI workflows using GitHub Actions.
-- Improve API documentation with OpenAPI/Swagger.
-- Add monitoring and structured logging.
-- Further optimize database queries and caching.
-- Add frontend integration.
+- GitHub Actions CI/CD integration.
+- Structured logging and monitoring.
+- Further database query optimization.
+- Background task processing for scheduled operations.
+- Production observability.
+- Frontend integration.
 
-## Project Status
+## Documentation
 
-SoftBazar is an ongoing backend engineering project focused on REST API development, database design, payment integration, caching, containerization, and performance testing.
+- [System Architecture](ARCHITECTURE.md)
+- [Swagger API Documentation](https://localhost:8443/api/docs/) (available when running locally)
 
 ## License
 
-A license has not yet been specified.
+No license has been specified yet. Until a license is added, the repository should not be assumed to grant permission for reuse, modification, or redistribution.

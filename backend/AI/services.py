@@ -2,6 +2,11 @@ from openai import OpenAI
 from django.conf import settings
 import requests
 
+
+class SummaryUnavailable(Exception):
+    pass
+
+
 def generate_product_summary(product):
     prompt=f"""
     You are an AI shopping assistant for SoftBazar.
@@ -33,8 +38,11 @@ def generate_product_summary(product):
             timeout=120
         )
         response.raise_for_status()
-        return response.json()["response"]
+        summary = response.json()["response"]
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValueError("Empty summary")
+        return summary
     
-    except requests.RequestException:
-        return "Unable to generate product summary at this time."
+    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+        raise SummaryUnavailable from exc
 

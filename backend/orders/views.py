@@ -1,3 +1,5 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from config.api_schema import CheckoutResponseSerializer, PaymentResponseSerializer, PaymentCallbackSerializer
 
 import base64
 import binascii
@@ -97,6 +99,7 @@ def expire_pending_orders():
         expire_order(order_id)
 
 
+@extend_schema_view(post=extend_schema(request=None, responses={201: CheckoutResponseSerializer}))
 class CheckOutView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -188,6 +191,7 @@ class CheckOutView(APIView):
         )
 
 
+@extend_schema_view(get=extend_schema(responses=OrderSerializer(many=True)))
 class OrderListView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -201,6 +205,7 @@ class OrderListView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(post=extend_schema(request=PaymentInitiationSerializer, responses={201: PaymentResponseSerializer}))
 class PaymentInitiationView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -290,6 +295,7 @@ class PaymentInitiationView(APIView):
         )
 
 
+@extend_schema_view(get=extend_schema(responses=PaymentCallbackSerializer))
 class PaymentSuccessView(APIView):
     permission_classes = []
 
@@ -489,6 +495,7 @@ class PaymentSuccessView(APIView):
         })
 
 
+@extend_schema_view(get=extend_schema(responses=PaymentCallbackSerializer))
 class PaymentFailureView(APIView):
     permission_classes = []
 
