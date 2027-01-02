@@ -18,6 +18,7 @@ The database is divided into five application areas:
 
 ---
 
+
 ## 2. Entity Relationship Diagram (ERD)
 
 The following diagram represents the relationships defined by the current Django models.
@@ -77,7 +78,7 @@ erDiagram
 
     CART_USER {
         bigint id PK
-        bigint user_id FK_UK
+        bigint user_id FK, UK
         datetime created_at
         datetime updated_at
     }
@@ -117,6 +118,8 @@ erDiagram
         datetime created_at
     }
 ```
+
+**Note:** This diagram represents the conceptual database relationships. Primary-key types are illustrative; actual types depend on the project's Django `DEFAULT_AUTO_FIELD` configuration. The `USER` entity also includes inherited Django `AbstractUser` fields and relationships.
 
 **Note:** The diagram shows the conceptual relationships. Primary-key types are illustrative; the actual type follows the project's Django `DEFAULT_AUTO_FIELD` configuration. The `USER` entity also contains inherited Django `AbstractUser` fields and relationships.
 
